@@ -69,9 +69,21 @@ void APALCDGUI::_initCustomChars() {
 }
 
 // ---- EEPROM -----------------------------------------------------------------
+#if defined(ESP32) || defined(ESP8266)
+// One size for brightness and timers: on ESP32 a begin() smaller than the stored data cuts the
+// rest off. 600 bytes cover the whole APA address map (APAPUMP, APASENSE above this library);
+// an EEPROM that is already open large enough is left alone.
+static void openEEPROM() {
+    constexpr size_t brightEnd = APA_LCD_EEPROM_ADDR + 2;
+    constexpr size_t timerEnd  = APA_LCD_TIMER_EEPROM_ADDR + APA_LCD_MAX_TIMERS * 2 + 1;
+    constexpr size_t dataEnd   = brightEnd > timerEnd ? brightEnd : timerEnd;
+    if (EEPROM.length() < dataEnd) EEPROM.begin(dataEnd > 600 ? dataEnd : 600);
+}
+#endif
+
 void APALCDGUI::_loadEEPROM() {
 #if defined(ESP32) || defined(ESP8266)
-    EEPROM.begin(APA_LCD_EEPROM_ADDR + 2);
+    openEEPROM();
 #endif
     if (EEPROM.read(APA_LCD_EEPROM_ADDR + 1) == APALCDGUI_EEPROM_MARKER)
         _bright = EEPROM.read(APA_LCD_EEPROM_ADDR);
@@ -81,7 +93,7 @@ void APALCDGUI::_loadEEPROM() {
 
 void APALCDGUI::_saveEEPROM() {
 #if defined(ESP32) || defined(ESP8266)
-    EEPROM.begin(APA_LCD_EEPROM_ADDR + 2);
+    openEEPROM();
     EEPROM.write(APA_LCD_EEPROM_ADDR,     _bright);
     EEPROM.write(APA_LCD_EEPROM_ADDR + 1, APALCDGUI_EEPROM_MARKER);
     EEPROM.commit();
@@ -95,7 +107,7 @@ void APALCDGUI::_saveEEPROM() {
 // Layout: [start0][end0][start1][end1]...[startN][endN][0xAF marker]
 void APALCDGUI::_loadTimerEEPROM() {
 #if defined(ESP32) || defined(ESP8266)
-    EEPROM.begin(APA_LCD_TIMER_EEPROM_ADDR + APA_LCD_MAX_TIMERS * 2 + 2);
+    openEEPROM();
 #endif
     if (EEPROM.read(APA_LCD_TIMER_EEPROM_ADDR + APA_LCD_MAX_TIMERS * 2) == 0xAF) {
         for (uint8_t i = 0; i < APA_LCD_MAX_TIMERS; i++) {
@@ -111,7 +123,7 @@ void APALCDGUI::_loadTimerEEPROM() {
 
 void APALCDGUI::_saveTimerEEPROM() {
 #if defined(ESP32) || defined(ESP8266)
-    EEPROM.begin(APA_LCD_TIMER_EEPROM_ADDR + APA_LCD_MAX_TIMERS * 2 + 2);
+    openEEPROM();
     for (uint8_t i = 0; i < APA_LCD_MAX_TIMERS; i++) {
         EEPROM.write(APA_LCD_TIMER_EEPROM_ADDR + i * 2,     _timerStart[i]);
         EEPROM.write(APA_LCD_TIMER_EEPROM_ADDR + i * 2 + 1, _timerEnd[i]);

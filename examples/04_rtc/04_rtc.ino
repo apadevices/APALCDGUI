@@ -25,16 +25,16 @@
 //
 // ---- Enabling the RTC modal -------------------------------------------------
 //
-//   Define APA_LCD_USE_DS3231 before or via build_flags.
+//   The modal is compiled in only with APA_LCD_USE_DS3231 set for the LIBRARY.
 //   APALCDGUI.h then includes Wire.h and DS3231.h automatically.
 //
 //   PlatformIO (platformio.ini):
 //     lib_deps  = ... NorthernWidget/DS3231
 //     build_flags = -DAPA_LCD_USE_DS3231
 //
-//   Arduino IDE (before #include):
-//     #define APA_LCD_USE_DS3231
-//     #include <APALCDGUI.h>
+//   Arduino IDE: open the library file src/APALCDGUI.h and remove the leading // from
+//     // #define APA_LCD_USE_DS3231
+//   A #define in this sketch does not reach the library ("undefined reference to setRTC").
 //
 // ---- Wiring -----------------------------------------------------------------
 //   DS3231 SDA → board SDA pin (Mega: 20, Uno: A4, ESP32: 21)
@@ -45,10 +45,6 @@
 // ---- Note: do NOT call setBothPressedCallback() when using setRTC() ---------
 //   setBothPressedCallback takes priority and will suppress the RTC modal.
 
-// PlatformIO: set APA_LCD_USE_DS3231 in platformio.ini (see above).
-// Arduino IDE: uncomment the #define below — it must appear before the #include.
-// #define APA_LCD_USE_DS3231
-//
 // DS3231.h is included explicitly here (not left to APALCDGUI.h's own internal
 // #ifdef) so build tools that resolve dependencies by scanning this file's own
 // #include list -- such as PlatformIO's Library Dependency Finder -- actually

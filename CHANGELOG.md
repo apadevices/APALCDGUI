@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.1] — 2026-12-10
+
+### Fixed
+
+- **ESP32 / ESP8266: saved data could be lost.** The library opened the EEPROM with 502 bytes for the brightness and 510 for the timers. On ESP32 a smaller `EEPROM.begin()` cuts off the data behind it, so loading or saving the brightness dropped the saved timer slots, and settings of other APA libraries at higher addresses (APAPUMP, APASENSE) too. It now opens 600 bytes once (the whole APA address map) and leaves an EEPROM that is already open large enough alone. AVR and STM32 are not affected. Build-tested only.
+- **Wrong Arduino IDE instructions.** The header, README, API reference and examples 02, 04, 05 and 06 said to `#define` `APA_LCD_USE_DS3231`, `APA_LCD_MAX_SCREENS` etc. in the sketch. That never reaches the library's own `.cpp`: `setRTC()` then fails to link, and different array sizes corrupt memory. They now say to use `build_flags` (PlatformIO) or to change `src/APALCDGUI.h` (Arduino IDE).
+
+No API, RAM or AVR code change.
+
 ## [1.7.0] — 2026-09-29
 
 ### Added

@@ -32,9 +32,11 @@
 //          cols 17–19 always hold the passive alert indicator
 //   row 3: [BACK] ············ [SAVE]
 //
-// To use more than 4 submenus, define the capacity constants BEFORE #include:
-//   #define APA_LCD_MAX_SCREENS        8   // default 4  — total screens (left + right)
-//   #define APA_LCD_ACTIVE_ALERT_QUEUE 5   // default 3  — max simultaneous active alerts
+// To use more than 4 submenus, raise the capacity constants:
+//   PlatformIO:  build_flags = -DAPA_LCD_MAX_SCREENS=8 -DAPA_LCD_ACTIVE_ALERT_QUEUE=5
+//   Arduino IDE: change the numbers in the "Capacity" block of this file. A #define in the
+//                sketch does not reach the library's own .cpp — the two would then disagree
+//                on the array sizes, which corrupts memory. Repeat after a library update.
 
 #pragma once
 
@@ -43,8 +45,11 @@
 #include <EEPROM.h>
 
 // ---- Optional DS3231 RTC support --------------------------------------------
-// Add -DAPA_LCD_USE_DS3231 to build_flags (PlatformIO) or define it before
-// this #include (Arduino IDE) to compile in the time/date edit modal.
+// Compiles in the time/date edit modal (setRTC()).
+//   PlatformIO:  build_flags = -DAPA_LCD_USE_DS3231
+//   Arduino IDE: remove the leading // from the next line. A #define in the sketch does not
+//                reach the library's own .cpp ("undefined reference to setRTC").
+// #define APA_LCD_USE_DS3231
 // The library includes Wire.h and DS3231.h automatically when the flag is set.
 #ifdef APA_LCD_USE_DS3231
 #include <Wire.h>
@@ -52,10 +57,11 @@
 #endif
 
 // ---- Version ----------------------------------------------------------------
-#define APALCDGUI_VERSION "1.7.0"
+#define APALCDGUI_VERSION "1.7.1"
 
-// ---- Capacity — define BEFORE #include to override --------------------------
-// These control compile-time array sizes; defining them after #include has no effect.
+// ---- Capacity — override with build_flags, or change the numbers here -------
+// These control compile-time array sizes, so the sketch and the library must see the same value:
+// never #define them in the sketch only.
 #ifndef APA_LCD_MAX_SCREENS
 #define APA_LCD_MAX_SCREENS 4          // total submenus (left + right combined)
 #endif
@@ -76,7 +82,7 @@
 #define APA_LCD_MAX_CAL_SCREENS 2      // registered calibration screens (default 2, e.g. pH + ORP)
 #endif
 
-// ---- EEPROM base address — define before #include only if address 500 collides -----------
+// ---- EEPROM base address — change (build_flags or here) only if address 500 collides -----
 #ifndef APA_LCD_EEPROM_ADDR
 #define APA_LCD_EEPROM_ADDR 500        // 2 bytes: brightness(500) + validity marker(501)
 #endif

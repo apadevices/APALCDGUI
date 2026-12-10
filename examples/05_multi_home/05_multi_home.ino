@@ -20,8 +20,8 @@
 //
 // ---- Build flag required -----------------------------------------------------
 //   PlatformIO: build_flags = -DAPA_LCD_MAX_SCREENS=8
-//   Arduino IDE: add the line below BEFORE the #include:
-//     #define APA_LCD_MAX_SCREENS 8
+//   Arduino IDE: change APA_LCD_MAX_SCREENS to 8 in the library file src/APALCDGUI.h
+//                (a #define in the sketch does not reach the library)
 //
 // ---- Controls ----------------------------------------------------------------
 //   KB1 (knob 1)     — rotate: navigate between screens

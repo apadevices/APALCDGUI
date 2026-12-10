@@ -35,7 +35,8 @@
 
 // The default maximum is 4 screens. This sketch uses 8.
 // PlatformIO: set via build_flags = -DAPA_LCD_MAX_SCREENS=8 in platformio.ini.
-// Arduino IDE: add the #define below BEFORE the #include line in your sketch.
+// Arduino IDE: change APA_LCD_MAX_SCREENS in the library file src/APALCDGUI.h
+// (a #define in the sketch does not reach the library).
 
 #include <APALCDGUI.h>
 

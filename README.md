@@ -5,7 +5,7 @@
 </p>
 
 **Parallel 20×4 LCD menu system with dual rotary encoders for APA Devices water treatment automation**
-· ![v1.7.0](https://img.shields.io/badge/version-1.7.0-blue)
+· ![v1.7.1](https://img.shields.io/badge/version-1.7.1-blue)
 · ![Platforms](https://img.shields.io/badge/platforms-AVR%20ESP8266%20ESP32%20STM32-brightgreen)
 
 ---
@@ -365,12 +365,13 @@ See `examples/06_timers/` for a complete pump control example.
 
 ### Extending to 6 timer slots
 
-Define `APA_LCD_MAX_TIMERS` before including the library to increase slot count. The EEPROM address and layout expand automatically.
+Raise `APA_LCD_MAX_TIMERS` to increase the slot count. The EEPROM layout expands automatically.
 
-```cpp
-#define APA_LCD_MAX_TIMERS 6
-#include <APALCDGUI.h>
+```ini
+build_flags = -DAPA_LCD_MAX_TIMERS=6
 ```
+
+Arduino IDE: see [Configurable Limits](#configurable-limits).
 
 > The LCD shows 3 timer slots at a time (rows 0–2); SAVE is always on row 3. When more than 3 slots are configured, the list scrolls: ↑ and ↓ indicators appear at the right edge of rows 0–1. `APA_LCD_MAX_TIMERS` supports up to 6.
 
@@ -532,7 +533,7 @@ dose1.setAlarmCallback([](AlarmType alarm) {
 
 ## DS3231 RTC — Time and Date Setting
 
-The library includes a built-in time/date edit modal for the DS3231 module. Enable it by defining `APA_LCD_USE_DS3231` — the library then pulls in `Wire.h` and `DS3231.h` automatically.
+The library includes a built-in time/date edit modal for the DS3231 module. Enable it with the `APA_LCD_USE_DS3231` build flag — the library then pulls in `Wire.h` and `DS3231.h` automatically.
 
 **Wiring (Mega 2560):** SDA → pin 20, SCL → pin 21, VCC → 3.3 V, GND → GND.
 
@@ -544,11 +545,11 @@ lib_deps =
 build_flags = -DAPA_LCD_USE_DS3231
 ```
 
-**Arduino IDE** — add before `#include`:
+**Arduino IDE** — open the library file `src/APALCDGUI.h` and remove the leading `//` from this line (repeat after a library update):
 ```cpp
-#define APA_LCD_USE_DS3231
-#include <APALCDGUI.h>
+// #define APA_LCD_USE_DS3231
 ```
+A `#define` in the sketch does not work: it never reaches the library's own `.cpp` and the build ends with `undefined reference to setRTC`.
 
 **Sketch:**
 ```cpp
@@ -589,7 +590,7 @@ See `examples/04_rtc/04_rtc.ino` for a full working example with live clock disp
 
 ## Configurable Limits
 
-Define these **before** `#include <APALCDGUI.h>`:
+Defaults — override with `build_flags` (PlatformIO), e.g. `build_flags = -DAPA_LCD_MAX_SCREENS=8`:
 
 ```cpp
 #define APA_LCD_MAX_SCREENS        4    // total submenu screens left+right (default 4)
@@ -600,23 +601,27 @@ Define these **before** `#include <APALCDGUI.h>`:
 #define APA_LCD_TIMER_EEPROM_ADDR  502  // EEPROM start address for timer data (default 502, uses 7 bytes)
 ```
 
+> **Arduino IDE:** a `#define` in the sketch does not work — it never reaches the library's own `.cpp`. Change the number in the library file `src/APALCDGUI.h` instead (block "Capacity"), and repeat it after a library update.
+
 ---
 
 ## Platform Verification
 
-Compiled and size-checked with the `02_8screens` example using the default 4-screen limit on all supported platforms. Zero errors, zero library warnings (ESP8266 included since v1.6.2). Mega row re-measured for v1.7.0; the other rows are from v1.6.2 (1.7.0 adds no RAM).
+Compiled and size-checked with the `02_8screens` example using the default 4-screen limit on all supported platforms. Zero errors, zero library warnings (ESP8266 included since v1.6.2). All rows measured for v1.7.1.
 
 | Platform | Board | Clock | RAM used | RAM total | Flash used | Flash total |
 |----------|-------|-------|----------|-----------|------------|-------------|
 | Arduino Mega 2560 | ATmega2560 | 16 MHz | 1 484 B | 8 192 B (18%) | 22 446 B | 253 952 B (9%) |
-| Arduino Uno | ATmega328P | 16 MHz | 1 472 B | 2 048 B (72%) | 20 440 B | 32 256 B (63%) |
-| ESP32 DevKit | ESP32 | 240 MHz | 23 436 B | 327 680 B (7%) | 300 445 B | 1 310 720 B (23%) |
-| ESP8266 D1 Mini | ESP8266 | 80 MHz | 30 144 B | 81 920 B (37%) | 285 615 B | 1 044 464 B (27%) |
-| STM32 Bluepill | STM32F103C8 | 72 MHz | 3 512 B | 20 480 B (17%) | 39 268 B | 65 536 B (60%) |
+| Arduino Uno | ATmega328P | 16 MHz | 1 472 B | 2 048 B (72%) | 20 536 B | 32 256 B (64%) |
+| ESP32 DevKit | ESP32 | 240 MHz | 23 436 B | 327 680 B (7%) | 300 617 B | 1 310 720 B (23%) |
+| ESP8266 D1 Mini | ESP8266 | 80 MHz | 30 144 B | 81 920 B (37%) | 285 647 B | 1 044 464 B (27%) |
+| STM32 Bluepill | STM32F103C8 | 72 MHz | 3 512 B | 20 480 B (17%) | 39 320 B | 65 536 B (60%) |
 
 > The Uno row shows 72% RAM with the 4-screen example — that includes the full `02_8screens` sketch overhead (6 field types, 8 registrations capped at 4, home + alert callbacks). The library core alone is smaller. For production Uno use, a 2–3 screen sketch will sit comfortably below 50%.
 >
 > ESP32 and ESP8266 totals include the full Arduino framework (WiFi stack etc.) regardless of whether it is used.
+>
+> On ESP32 and ESP8266 the library opens the EEPROM itself (600 bytes); any own `EEPROM.begin(size)` in the sketch must use 600 or more, otherwise saved data can be cut off.
 
 ---
 

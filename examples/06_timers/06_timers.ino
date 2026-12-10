@@ -32,8 +32,9 @@
 //   Do not overlap with other libraries that use EEPROM addresses near 500.
 //
 // ---- Extending to up to 6 timer slots --------------------------------------
-//   Add before #include:
-//     #define APA_LCD_MAX_TIMERS 6
+//   PlatformIO: build_flags = -DAPA_LCD_MAX_TIMERS=6
+//   Arduino IDE: change APA_LCD_MAX_TIMERS in the library file src/APALCDGUI.h
+//                (a #define in the sketch does not reach the library)
 //   The EEPROM layout and scroll render expand automatically.
 //   The LCD shows 3 slots at a time; ↑/↓ indicators appear when the list scrolls.
 //

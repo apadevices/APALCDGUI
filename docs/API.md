@@ -126,10 +126,9 @@ Registers a home screen page. Call once for a single page, or multiple times for
 
 Only row 3 is cleared automatically before `fn` runs — rows 0-2 keep whatever the previously-shown screen (a submenu, the RTC modal, the brightness screen, ...) last drew there. Pad every row your callback writes to the full 20-column width, or that screen's leftover text stays visible, merged with your own content, after returning to HOME.
 
-Returns `false` if `APA_LCD_MAX_HOME_SCREENS` is already reached (default 4). To increase the limit, define it before `#include`:
-```cpp
-#define APA_LCD_MAX_HOME_SCREENS 6
-#include <APALCDGUI.h>
+Returns `false` if `APA_LCD_MAX_HOME_SCREENS` is already reached (default 4). To increase the limit (Arduino IDE: see [Configurable limits](#configurable-limits)):
+```ini
+build_flags = -DAPA_LCD_MAX_HOME_SCREENS=6
 ```
 
 **Automatic page indicator:** when more than one page is registered, the library draws `n/N` at **row 3 cols 17–19** after the callback returns. Do not write to that position in your callbacks — the library overwrites it on every `update()`. When only one page is registered, no indicator is drawn and all 20 columns of row 3 are yours.
@@ -350,7 +349,7 @@ void setRTC(DS3231* rtc);   // only compiled when -DAPA_LCD_USE_DS3231 is set in
 ```
 Wires the 800 ms both-buttons-hold gesture to the built-in two-step time/date edit modal.
 
-Requires the `APA_LCD_USE_DS3231` build flag (PlatformIO `build_flags = -DAPA_LCD_USE_DS3231`; Arduino IDE `#define APA_LCD_USE_DS3231` before `#include <APALCDGUI.h>`). The library then pulls in `Wire.h` and `DS3231.h` automatically.
+Requires the `APA_LCD_USE_DS3231` build flag (PlatformIO `build_flags = -DAPA_LCD_USE_DS3231`; Arduino IDE: remove the leading `//` from `// #define APA_LCD_USE_DS3231` in the library file `src/APALCDGUI.h` — a `#define` in the sketch does not reach the library). The library then pulls in `Wire.h` and `DS3231.h` automatically.
 
 **RTC modal flow:**
 
@@ -664,7 +663,7 @@ enum FieldType   : uint8_t { FIELD_INT, FIELD_FLOAT, FIELD_CHOICE,
 
 ---
 
-## Configurable limits (define before `#include`)
+## Configurable limits
 
 ```cpp
 #define APA_LCD_MAX_SCREENS        4    // total submenu screens left+right (default 4)
@@ -683,11 +682,7 @@ enum FieldType   : uint8_t { FIELD_INT, FIELD_FLOAT, FIELD_CHOICE,
 build_flags = -DAPA_LCD_MAX_SCREENS=8
 ```
 
-**Arduino IDE** — add before `#include` in your sketch:
-```cpp
-#define APA_LCD_MAX_SCREENS 8
-#include <APALCDGUI.h>
-```
+**Arduino IDE** — change the number in the library file `src/APALCDGUI.h` (block "Capacity"), and repeat it after a library update. A `#define` in the sketch does not work: it never reaches the library's own `.cpp`, so the sketch and the library disagree on the array sizes, which corrupts memory.
 
 ---
 
@@ -722,7 +717,7 @@ build_flags = -DAPA_LCD_MAX_SCREENS=8
 
 Addresses 500–501 are always used. Addresses 502–508 are only written when a timer screen is registered (`addTimerScreen()` or `addTimerModal()`) and the operator presses SAVE.
 
-On ESP32 / ESP8266: `EEPROM.begin()` and `EEPROM.commit()` are called automatically by the library.
+On ESP32 / ESP8266: `EEPROM.begin()` and `EEPROM.commit()` are called automatically by the library — 600 bytes (the whole APA address map), unless the EEPROM is already open large enough. Any other `EEPROM.begin(size)` in the sketch must use 600 or more; a smaller size can cut off saved data.
 
 ---
 
